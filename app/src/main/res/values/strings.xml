@@ -86,4 +86,16 @@
     <string name="limit_reached">Alcanzaste tu límite de hoy</string>
     <string name="back_home">Volver al inicio</string>
     <string name="time_up">Se acabó tu tiempo</string>
+
+    <!-- Tiempo de pantalla -->
+    <string name="st_day">Día</string>
+    <string name="st_week">Semana</string>
+    <string name="st_today">Hoy</string>
+    <string name="st_yesterday">Ayer</string>
+    <string name="st_last_7_days">Últimos 7 días</string>
+    <string name="st_total">en total</string>
+    <string name="st_daily_average">promedio al día</string>
+    <string name="st_empty">Aún no hay uso registrado en este período.</string>
+    <string name="st_no_access_title">Falta el acceso a estadísticas de uso</string>
+    <string name="st_no_access_body">Actívalo para ver cuánto tiempo pasas en cada app. Los datos nunca salen de tu teléfono.</string>
 </resources>

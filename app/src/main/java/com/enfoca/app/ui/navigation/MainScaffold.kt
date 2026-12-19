@@ -31,6 +31,7 @@ import com.enfoca.app.ui.components.PlaceholderScreen
 import com.enfoca.app.ui.home.HomeScreen
 import com.enfoca.app.ui.intentions.PickerScreen
 import com.enfoca.app.ui.onboarding.PermissionsScreen
+import com.enfoca.app.ui.screentime.ScreenTimeScreen
 import com.enfoca.app.ui.settings.SettingsScreen
 
 private enum class TopLevel(
@@ -97,7 +98,7 @@ fun MainScaffold() {
                     PlaceholderScreen(stringResource(R.string.title_sessions), stringResource(R.string.coming_soon))
                 }
                 composable(TopLevel.ScreenTime.route) {
-                    PlaceholderScreen(stringResource(R.string.title_screen_time), stringResource(R.string.coming_soon))
+                    ScreenTimeScreen()
                 }
                 composable(TopLevel.Settings.route) {
                     SettingsScreen(onOpenPermissions = { navController.navigate(ROUTE_PERMISSIONS) })
