@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Enfoca</string>
+    <string name="accessibility_service_description">Enfoca usa este servicio solo para saber qué app está abierta y mostrarte tu pantalla de pausa. No lee el contenido de tus apps y nada sale de tu teléfono.</string>
+
+    <!-- Navegación -->
+    <string name="nav_home">Inicio</string>
+    <string name="nav_sessions">Sesiones</string>
+    <string name="nav_screen_time">Tiempo</string>
+    <string name="nav_settings">Ajustes</string>
+
+    <!-- Títulos de pantallas -->
+    <string name="title_home">Inicio</string>
+    <string name="title_sessions">Sesiones</string>
+    <string name="title_screen_time">Tiempo de pantalla</string>
+    <string name="title_settings">Ajustes</string>
+    <string name="coming_soon">Disponible en una próxima fase</string>
+
+    <!-- Ajustes -->
+    <string name="settings_permissions_title">Permisos y estado</string>
+    <string name="settings_permissions_subtitle">Revisa qué necesita Enfoca para funcionar bien</string>
+
+    <!-- Permisos / onboarding -->
+    <string name="perm_screen_title">Prepara Enfoca</string>
+    <string name="perm_screen_subtitle">Todo se queda en tu teléfono. Sin cuentas, sin internet y sin analítica. Activa estos permisos para que Enfoca pueda ayudarte.</string>
+    <string name="perm_progress">%1$d de %2$d listos</string>
+    <string name="perm_required">Imprescindible</string>
+    <string name="perm_recommended">Recomendado</string>
+    <string name="perm_granted">Listo</string>
+    <string name="perm_pending">Pendiente</string>
+    <string name="perm_activate">Activar</string>
+    <string name="perm_allow">Permitir</string>
+    <string name="perm_continue">Continuar</string>
+    <string name="perm_continue_blocked">Faltan permisos imprescindibles</string>
+    <string name="perm_done">Listo</string>
+    <string name="perm_back">Volver</string>
+    <string name="perm_boot_note">Al reiniciar el teléfono, Enfoca se reactiva sola. Este permiso se concede al instalar.</string>
+
+    <string name="perm_accessibility_title">Servicio de accesibilidad</string>
+    <string name="perm_accessibility_desc">Para saber qué app abres y mostrarte la pantalla de pausa. No lee lo que ves ni lo que escribes.</string>
+    <string name="perm_usage_title">Acceso a estadísticas de uso</string>
+    <string name="perm_usage_desc">Para calcular el tiempo de pantalla y tus apps más usadas.</string>
+    <string name="perm_overlay_title">Mostrar sobre otras apps</string>
+    <string name="perm_overlay_desc">Para poner la pantalla de pausa encima de la app que quieres usar menos.</string>
+    <string name="perm_battery_title">Ignorar optimización de batería</string>
+    <string name="perm_battery_desc">Para que Samsung no cierre Enfoca en segundo plano y el bloqueo siga activo.</string>
+    <string name="perm_notifications_title">Notificaciones</string>
+    <string name="perm_notifications_desc">Para mostrar una notificación discreta mientras el servicio está activo.</string>
+
+    <!-- Guía de configuración restringida -->
+    <string name="restricted_title">¿La accesibilidad aparece en gris o bloqueada?</string>
+    <string name="restricted_intro">Android bloquea este permiso en apps instaladas fuera de Play Store. Se desbloquea así:</string>
+    <string name="restricted_step1">1. Toca "Activar" arriba e intenta encender Enfoca. Si sale un aviso de "Configuración restringida", ciérralo.</string>
+    <string name="restricted_step2">2. Toca el botón de abajo para abrir Información de la app.</string>
+    <string name="restricted_step3">3. Pulsa el menú ⋮ (arriba a la derecha) y elige "Permitir configuración restringida". Confirma con tu huella o PIN.</string>
+    <string name="restricted_step4">4. Vuelve a Accesibilidad y activa Enfoca.</string>
+    <string name="restricted_note">Si no puedes ni instalar la app, apaga Auto Blocker en Ajustes > Seguridad y privacidad > Auto Blocker.</string>
+    <string name="restricted_open_app_info">Abrir Información de la app</string>
+</resources>
