@@ -28,6 +28,8 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.enfoca.app.R
 import com.enfoca.app.ui.components.PlaceholderScreen
+import com.enfoca.app.ui.home.HomeScreen
+import com.enfoca.app.ui.intentions.PickerScreen
 import com.enfoca.app.ui.onboarding.PermissionsScreen
 import com.enfoca.app.ui.settings.SettingsScreen
 
@@ -43,6 +45,7 @@ private enum class TopLevel(
 }
 
 private const val ROUTE_PERMISSIONS = "permissions"
+private const val ROUTE_PICKER = "picker"
 
 @Composable
 fun MainScaffold() {
@@ -82,7 +85,13 @@ fun MainScaffold() {
                 exitTransition = { fadeOut() },
             ) {
                 composable(TopLevel.Home.route) {
-                    PlaceholderScreen(stringResource(R.string.title_home), stringResource(R.string.coming_soon))
+                    HomeScreen(
+                        onAddApp = { navController.navigate(ROUTE_PICKER) },
+                        onOpenPermissions = { navController.navigate(ROUTE_PERMISSIONS) },
+                    )
+                }
+                composable(ROUTE_PICKER) {
+                    PickerScreen(onDone = { navController.popBackStack() })
                 }
                 composable(TopLevel.Sessions.route) {
                     PlaceholderScreen(stringResource(R.string.title_sessions), stringResource(R.string.coming_soon))

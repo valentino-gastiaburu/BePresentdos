@@ -56,4 +56,34 @@
     <string name="restricted_step4">4. Vuelve a Accesibilidad y activa Enfoca.</string>
     <string name="restricted_note">Si no puedes ni instalar la app, apaga Auto Blocker en Ajustes > Seguridad y privacidad > Auto Blocker.</string>
     <string name="restricted_open_app_info">Abrir Información de la app</string>
+    <!-- Inicio / intenciones -->
+    <string name="home_subtitle">Decide cuánto usas cada app, antes de abrirla.</string>
+    <string name="home_missing_title">Faltan permisos para bloquear apps</string>
+    <string name="home_missing_body">Toca aquí para activarlos. Sin ellos Enfoca no puede mostrar la pausa.</string>
+    <string name="home_intentions_title">Mis intenciones</string>
+    <string name="home_intentions_empty">Aún no has elegido ninguna app. Agrega la primera para empezar.</string>
+    <string name="home_add_app">Agregar app</string>
+    <string name="home_row_detail">%1$d min por apertura</string>
+
+    <!-- Selector de apps -->
+    <string name="picker_title">Elige una app</string>
+    <string name="picker_search">Buscar app</string>
+    <string name="picker_most_used">Más usadas (7 días)</string>
+    <string name="picker_all_apps">Todas las apps</string>
+
+    <!-- Editor de intención -->
+    <string name="editor_max_opens">Aperturas máximas al día</string>
+    <string name="editor_minutes">Minutos por apertura</string>
+    <string name="editor_save">Guardar</string>
+    <string name="editor_cancel">Cancelar</string>
+    <string name="editor_remove">Quitar esta app</string>
+
+    <!-- Pantalla de pausa -->
+    <string name="pause_message">No abras esta app más de %1$d veces hoy</string>
+    <string name="pause_counter">%1$d/%2$d aperturas hoy</string>
+    <string name="pause_better_not">Mejor no</string>
+    <string name="pause_open_for">Abrir por %1$d min</string>
+    <string name="limit_reached">Alcanzaste tu límite de hoy</string>
+    <string name="back_home">Volver al inicio</string>
+    <string name="time_up">Se acabó tu tiempo</string>
 </resources>

@@ -4,7 +4,7 @@ App Android personal de bienestar digital: te ayuda a usar menos ciertas apps co
 (límite de aperturas al día y minutos por apertura). **100 % local**: sin cuentas, sin internet,
 sin analítica. Todos los datos se quedan en el teléfono.
 
-> Estado: en desarrollo por fases. Fase 1 (base + permisos) completada.
+> Estado: en desarrollo por fases. Fases 1 (base + permisos) y 2 (intenciones + pantalla de pausa) completadas.
 
 ## Requisitos
 
