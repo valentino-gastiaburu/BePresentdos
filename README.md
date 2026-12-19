@@ -28,7 +28,7 @@ sin analítica. Todos los datos se quedan en el teléfono.
 ## Requisitos
 
 - Android 10 o superior (minSdk 29), pensada para Samsung con Android 13+.
-- Para compilar: JDK 17+ y Android SDK con la plataforma 35.
+- Para compilar: JDK 17+ y Android SDK con la plataforma 36.
 
 ## Compilar
 
