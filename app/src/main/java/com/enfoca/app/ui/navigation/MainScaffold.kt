@@ -27,12 +27,13 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.enfoca.app.R
-import com.enfoca.app.ui.components.PlaceholderScreen
 import com.enfoca.app.ui.home.HomeScreen
 import com.enfoca.app.ui.intentions.PickerScreen
 import com.enfoca.app.ui.onboarding.PermissionsScreen
 import com.enfoca.app.ui.screentime.ScreenTimeScreen
+import com.enfoca.app.ui.sessions.SessionsScreen
 import com.enfoca.app.ui.settings.SettingsScreen
+import com.enfoca.app.ui.stats.StatsScreen
 
 private enum class TopLevel(
     val route: String,
@@ -47,6 +48,7 @@ private enum class TopLevel(
 
 private const val ROUTE_PERMISSIONS = "permissions"
 private const val ROUTE_PICKER = "picker"
+private const val ROUTE_STATS = "stats"
 
 @Composable
 fun MainScaffold() {
@@ -89,19 +91,26 @@ fun MainScaffold() {
                     HomeScreen(
                         onAddApp = { navController.navigate(ROUTE_PICKER) },
                         onOpenPermissions = { navController.navigate(ROUTE_PERMISSIONS) },
+                        onOpenStats = { navController.navigate(ROUTE_STATS) },
                     )
                 }
                 composable(ROUTE_PICKER) {
                     PickerScreen(onDone = { navController.popBackStack() })
                 }
                 composable(TopLevel.Sessions.route) {
-                    PlaceholderScreen(stringResource(R.string.title_sessions), stringResource(R.string.coming_soon))
+                    SessionsScreen()
                 }
                 composable(TopLevel.ScreenTime.route) {
                     ScreenTimeScreen()
                 }
                 composable(TopLevel.Settings.route) {
-                    SettingsScreen(onOpenPermissions = { navController.navigate(ROUTE_PERMISSIONS) })
+                    SettingsScreen(
+                        onOpenPermissions = { navController.navigate(ROUTE_PERMISSIONS) },
+                        onOpenStats = { navController.navigate(ROUTE_STATS) },
+                    )
+                }
+                composable(ROUTE_STATS) {
+                    StatsScreen(onBack = { navController.popBackStack() })
                 }
                 composable(ROUTE_PERMISSIONS) {
                     PermissionsScreen(

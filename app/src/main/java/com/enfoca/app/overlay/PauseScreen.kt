@@ -27,6 +27,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -66,7 +67,20 @@ sealed interface PauseContent {
         override val label: String,
         override val icon: ImageBitmap?,
     ) : PauseContent
+
+    /** Bloqueo manual o sesión activa hasta [until]; solo se abre por emergencia. */
+    data class Blocked(
+        override val label: String,
+        override val icon: ImageBitmap?,
+        val until: Long,
+    ) : PauseContent
 }
+
+/** Minutos que dura una apertura por emergencia. */
+const val EMERGENCY_MINUTES = 5
+
+/** Segundos de espera obligatoria antes de poder usar la emergencia. */
+const val EMERGENCY_WAIT_SECONDS = 30
 
 @Composable
 fun PauseScreen(
@@ -148,6 +162,24 @@ private fun Texts(content: PauseContent) {
                 color = soft,
             )
         }
+        is PauseContent.Blocked -> {
+            Text(
+                stringResource(R.string.blocked_title),
+                style = MaterialTheme.typography.titleLarge,
+                color = Color.White,
+                textAlign = TextAlign.Center,
+            )
+            val until = remember(content.until) {
+                java.time.Instant.ofEpochMilli(content.until).atZone(java.time.ZoneId.systemDefault())
+                    .format(java.time.format.DateTimeFormatter.ofPattern("HH:mm"))
+            }
+            Text(
+                stringResource(R.string.blocked_until, until),
+                style = MaterialTheme.typography.bodyLarge,
+                color = soft,
+                textAlign = TextAlign.Center,
+            )
+        }
         is PauseContent.TimeUp -> Text(
             stringResource(R.string.time_up),
             style = MaterialTheme.typography.titleLarge,
@@ -173,12 +205,57 @@ private fun Buttons(content: PauseContent, onBack: () -> Unit, onOpen: () -> Uni
             style = MaterialTheme.typography.labelLarge,
         )
     }
+    if (content is PauseContent.Blocked) {
+        EmergencyButton(onConfirm = onOpen)
+    }
     if (content is PauseContent.Pause) {
         TextButton(onClick = onOpen, modifier = Modifier.heightIn(min = 48.dp)) {
             Text(
                 stringResource(R.string.pause_open_for, content.minutes),
                 style = MaterialTheme.typography.labelLarge,
                 color = Color.White.copy(alpha = 0.85f),
+            )
+        }
+    }
+}
+
+/** Emergencia: pide esperar 30 s antes de permitir abrir; el uso queda registrado. */
+@Composable
+private fun EmergencyButton(onConfirm: () -> Unit) {
+    var waiting by remember { mutableStateOf(false) }
+    var secondsLeft by remember { mutableIntStateOf(EMERGENCY_WAIT_SECONDS) }
+    val soft = Color.White.copy(alpha = 0.85f)
+
+    LaunchedEffect(waiting) {
+        if (waiting) {
+            secondsLeft = EMERGENCY_WAIT_SECONDS
+            while (secondsLeft > 0) {
+                kotlinx.coroutines.delay(1_000)
+                secondsLeft--
+            }
+        }
+    }
+
+    when {
+        !waiting -> TextButton(onClick = { waiting = true }, modifier = Modifier.heightIn(min = 48.dp)) {
+            Text(stringResource(R.string.emergency_button), color = soft, style = MaterialTheme.typography.labelLarge)
+        }
+        secondsLeft > 0 -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(
+                stringResource(R.string.emergency_waiting, secondsLeft),
+                color = soft,
+                style = MaterialTheme.typography.bodyLarge,
+                textAlign = TextAlign.Center,
+            )
+            TextButton(onClick = { waiting = false }) {
+                Text(stringResource(R.string.editor_cancel), color = soft)
+            }
+        }
+        else -> TextButton(onClick = onConfirm, modifier = Modifier.heightIn(min = 48.dp)) {
+            Text(
+                stringResource(R.string.emergency_open, EMERGENCY_MINUTES),
+                color = Color.White,
+                style = MaterialTheme.typography.labelLarge,
             )
         }
     }

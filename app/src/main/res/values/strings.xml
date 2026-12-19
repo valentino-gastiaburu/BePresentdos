@@ -98,4 +98,79 @@
     <string name="st_empty">Aún no hay uso registrado en este período.</string>
     <string name="st_no_access_title">Falta el acceso a estadísticas de uso</string>
     <string name="st_no_access_body">Actívalo para ver cuánto tiempo pasas en cada app. Los datos nunca salen de tu teléfono.</string>
+
+    <!-- Bloqueo / emergencia -->
+    <string name="blocked_title">Bloqueo activo</string>
+    <string name="blocked_until">Esta app está bloqueada hasta las %1$s</string>
+    <string name="emergency_button">Es una emergencia</string>
+    <string name="emergency_waiting">Espera %1$d s para continuar.\nEste uso quedará registrado.</string>
+    <string name="emergency_open">Abrir por %1$d min (queda registrado)</string>
+
+    <!-- Notificación -->
+    <string name="notif_channel">Bloqueo activo</string>
+    <string name="notif_block_title">Enfoca está protegiendo tu atención</string>
+    <string name="notif_block_until">Bloqueo activo hasta las %1$s</string>
+    <string name="notif_block_active">Bloqueo activo</string>
+
+    <!-- Inicio: bloqueo -->
+    <string name="home_battery_title">Mantener el bloqueo activo</string>
+    <string name="home_battery_body">Samsung puede cerrar Enfoca en segundo plano. Permite que siga funcionando.</string>
+    <string name="home_blocked_today">Tiempo bloqueado hoy</string>
+    <string name="home_yesterday_title">Ayer</string>
+    <string name="home_yesterday_body">Tu app más usada fue %1$s, durante %2$s.</string>
+    <string name="day_fulfilled">Día cumplido</string>
+    <string name="block_title">Bloquear ahora</string>
+    <string name="block_all_apps_plus">Todas las apps +%1$d</string>
+    <string name="block_pick_apps">Elegir apps</string>
+    <string name="block_duration">Duración</string>
+    <string name="block_now">Bloquear ahora</string>
+    <string name="block_active_title">Bloqueo activo</string>
+    <string name="block_remaining">tiempo restante</string>
+    <string name="block_end_emergency">Terminar por emergencia</string>
+    <string name="block_end_title">Terminar el bloqueo</string>
+    <string name="block_end_ready">Ya puedes terminar el bloqueo. Quedará registrado como emergencia.</string>
+    <string name="block_end_confirm">Terminar bloqueo</string>
+    <string name="selector_title">¿Qué apps bloquear?</string>
+    <string name="selector_all">Todas las apps</string>
+    <string name="selector_all_hint">Excepto llamadas, ajustes y emergencias.</string>
+
+    <!-- Racha y XP -->
+    <string name="streak_days">Racha: %1$d días</string>
+    <string name="streak_hint">Días sin llegar a un límite ni usar emergencias</string>
+    <string name="level_n">Nivel %1$d</string>
+    <string name="xp_progress">%1$d / %2$d XP</string>
+
+    <!-- Sesiones -->
+    <string name="sessions_subtitle">Bloqueos que se repiten solos, a las horas que elijas.</string>
+    <string name="sessions_templates">Plantillas</string>
+    <string name="sessions_empty">Aún no tienes sesiones. Toca una plantilla o crea una nueva.</string>
+    <string name="sessions_new">Nueva sesión</string>
+    <string name="sessions_edit">Editar sesión</string>
+    <string name="sessions_name">Nombre</string>
+    <string name="sessions_days">Días</string>
+    <string name="sessions_from">Desde %1$s</string>
+    <string name="sessions_to">Hasta %1$s</string>
+    <string name="sessions_crosses_midnight">Termina al día siguiente.</string>
+    <string name="sessions_all_apps">Todas las apps</string>
+    <string name="sessions_n_apps">%1$d apps</string>
+    <string name="sessions_active_now">Activa ahora</string>
+    <string name="sessions_delete">Eliminar</string>
+
+    <!-- Estadísticas / ajustes -->
+    <string name="stats_title">Estadísticas semanales</string>
+    <string name="stats_subtitle">Tus últimos 7 días</string>
+    <string name="stats_streak">Racha (días)</string>
+    <string name="stats_fulfilled">Días cumplidos</string>
+    <string name="stats_blocked">Tiempo bloqueado</string>
+    <string name="stats_opens">Aperturas</string>
+    <string name="stats_emergencies">Emergencias</string>
+    <string name="stats_level">Nivel</string>
+    <string name="stats_blocked_per_day">Bloqueado por día</string>
+    <string name="stats_rule">Un día cumple si no llegas a ningún límite de aperturas y no usas la emergencia. Ganas 20 XP por día cumplido y 1 XP por cada 5 min bloqueados.</string>
+    <string name="settings_stats_subtitle">Racha, nivel y tu semana de un vistazo</string>
+    <string name="settings_theme">Tema</string>
+    <string name="theme_system">Sistema</string>
+    <string name="theme_light">Claro</string>
+    <string name="theme_dark">Oscuro</string>
+    <string name="settings_emergencies">Emergencias usadas en 30 días: %1$d</string>
 </resources>

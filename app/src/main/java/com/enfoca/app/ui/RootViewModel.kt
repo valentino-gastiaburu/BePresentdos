@@ -3,6 +3,7 @@ package com.enfoca.app.ui
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.enfoca.app.data.datastore.SettingsRepository
+import com.enfoca.app.data.datastore.ThemeMode
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.SharingStarted
@@ -19,7 +20,13 @@ class RootViewModel @Inject constructor(
     val onboardingDone: StateFlow<Boolean?> = settings.onboardingDone
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
+    val themeMode: StateFlow<ThemeMode> = settings.themeMode
+        .stateIn(viewModelScope, SharingStarted.Eagerly, ThemeMode.SYSTEM)
+
     fun completeOnboarding() {
-        viewModelScope.launch { settings.setOnboardingDone(true) }
+        viewModelScope.launch {
+            settings.setOnboardingDone(true)
+            settings.ensureTrackingSince(java.time.LocalDate.now().toString())
+        }
     }
 }

@@ -17,10 +17,34 @@ sealed interface Decision {
 
     /** Límite diario alcanzado: bloquear sin opción de abrir. */
     data class LimitReached(val opensToday: Int, val max: Int) : Decision
+
+    /** Bloqueo manual o sesión activa hasta [until]. Solo se puede abrir por emergencia. */
+    data class Blocked(val until: Long) : Decision
 }
+
+/** Todo lo que se sabe de una app en este instante. */
+data class AppStatus(
+    val intention: Intention?,
+    val opensToday: Int,
+    /** Hasta cuándo está permitida por una apertura de intención. */
+    val allowedUntil: Long?,
+    /** Hasta cuándo la bloquea un bloqueo manual o sesión (null si ninguno la afecta). */
+    val blockUntil: Long?,
+    /** Hasta cuándo está abierta por una emergencia. */
+    val emergencyUntil: Long?,
+)
 
 /** Lógica pura (sin Android) para decidir qué hacer al abrir una app. */
 class IntentionEngine {
+
+    fun decide(status: AppStatus, now: Long): Decision {
+        if (status.blockUntil != null && now < status.blockUntil) {
+            val inEmergency = status.emergencyUntil != null && now < status.emergencyUntil
+            return if (inEmergency) Decision.Allow else Decision.Blocked(status.blockUntil)
+        }
+        return decide(status.intention, status.opensToday, status.allowedUntil, now)
+    }
+
     fun decide(
         intention: Intention?,
         opensToday: Int,

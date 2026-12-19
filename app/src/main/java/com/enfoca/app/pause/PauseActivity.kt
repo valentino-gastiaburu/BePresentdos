@@ -14,7 +14,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.lifecycleScope
 import com.enfoca.app.data.apps.AppsRepository
+import com.enfoca.app.data.datastore.SettingsRepository
 import com.enfoca.app.data.repository.OpenEventRepository
+import com.enfoca.app.data.datastore.ThemeMode
+import com.enfoca.app.overlay.EMERGENCY_MINUTES
 import com.enfoca.app.overlay.PauseContent
 import com.enfoca.app.overlay.PauseScreen
 import com.enfoca.app.overlay.iconBitmap
@@ -29,6 +32,7 @@ import kotlinx.coroutines.withContext
 /**
  * Pantalla de pausa como una pantalla normal de Android: respeta la barra de navegación,
  * no desaparece al bajar las notificaciones y Atrás equivale a "Mejor no".
+ * Se cierra sola cuando sale de pantalla de verdad (Home, recientes, pantalla apagada).
  */
 @AndroidEntryPoint
 class PauseActivity : ComponentActivity() {
@@ -40,6 +44,7 @@ class PauseActivity : ComponentActivity() {
     private var content by mutableStateOf<PauseContent?>(null)
     private var targetPackage: String = ""
     private var minutes: Int = 0
+    private var finishing = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -57,12 +62,10 @@ class PauseActivity : ComponentActivity() {
         )
 
         setContent {
-            EnfocaTheme {
+            EnfocaTheme(mode = ThemeMode.DARK) {
                 content?.let { PauseScreen(it, onBack = ::leave, onOpen = ::open) }
             }
         }
-
-        lifecycleScope.launch { bridge.closeRequests.collect { finishAndRemoveTask() } }
         bridge.events.tryEmit(PauseEvent.Shown(targetPackage))
     }
 
@@ -73,8 +76,26 @@ class PauseActivity : ComponentActivity() {
         bridge.events.tryEmit(PauseEvent.Shown(targetPackage))
     }
 
+    /** Si la pausa deja de verse (Home, recientes, apagar pantalla) se cierra; al volver se reevalúa. */
+    override fun onStop() {
+        super.onStop()
+        if (!isChangingConfigurations) closeScreen()
+    }
+
+    override fun onDestroy() {
+        bridge.events.tryEmit(PauseEvent.Closed(targetPackage))
+        super.onDestroy()
+    }
+
+    private fun closeScreen() {
+        if (finishing) return
+        finishing = true
+        finishAndRemoveTask()
+    }
+
     private fun handleIntent(intent: Intent) {
         val pkg = intent.getStringExtra(EXTRA_PACKAGE) ?: run { finish(); return }
+        finishing = false
         targetPackage = pkg
         minutes = intent.getIntExtra(EXTRA_MINUTES, 5)
         val label = appsRepository.label(pkg)
@@ -82,10 +103,11 @@ class PauseActivity : ComponentActivity() {
         val max = intent.getIntExtra(EXTRA_MAX, 0)
         content = when (intent.getStringExtra(EXTRA_MODE)) {
             MODE_LIMIT -> PauseContent.Limit(label, icon, max)
+            MODE_BLOCKED -> PauseContent.Blocked(label, icon, intent.getLongExtra(EXTRA_UNTIL, 0L))
             MODE_TIME_UP -> {
                 lifecycleScope.launch {
                     delay(TIME_UP_MS)
-                    finishAndRemoveTask()
+                    closeScreen()
                 }
                 PauseContent.TimeUp(label, icon)
             }
@@ -96,7 +118,7 @@ class PauseActivity : ComponentActivity() {
     /** "Mejor no" / Atrás: ir al inicio del teléfono y cerrar la pausa. */
     private fun leave() {
         if (content is PauseContent.TimeUp) {
-            finishAndRemoveTask()
+            closeScreen()
             return
         }
         bridge.events.tryEmit(PauseEvent.Left(targetPackage))
@@ -105,23 +127,28 @@ class PauseActivity : ComponentActivity() {
                 .addCategory(Intent.CATEGORY_HOME)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
         )
-        finishAndRemoveTask()
+        closeScreen()
     }
 
-    /** "Abrir por N min": cuenta la apertura y vuelve a la app que estaba debajo. */
+    /** "Abrir por N min" (o emergencia): registra y vuelve a la app que estaba debajo. */
     private fun open() {
         val pkg = targetPackage
         val mins = minutes
+        val isEmergency = content is PauseContent.Blocked
         lifecycleScope.launch {
-            val until = withContext(Dispatchers.IO) { openRepository.registerOpen(pkg, mins) }
+            val until = withContext(Dispatchers.IO) {
+                if (isEmergency) openRepository.registerEmergency(pkg, EMERGENCY_MINUTES, "BLOQUEO")
+                else openRepository.registerOpen(pkg, mins)
+            }
             bridge.events.tryEmit(PauseEvent.Opened(pkg, until))
-            finishAndRemoveTask()
+            closeScreen()
         }
     }
 
     companion object {
         const val MODE_PAUSE = "pause"
         const val MODE_LIMIT = "limit"
+        const val MODE_BLOCKED = "blocked"
         const val MODE_TIME_UP = "time_up"
 
         private const val EXTRA_PACKAGE = "package"
@@ -129,6 +156,7 @@ class PauseActivity : ComponentActivity() {
         private const val EXTRA_OPENS = "opens"
         private const val EXTRA_MAX = "max"
         private const val EXTRA_MINUTES = "minutes"
+        private const val EXTRA_UNTIL = "until"
         private const val TIME_UP_MS = 3_500L
 
         fun intent(
@@ -138,6 +166,7 @@ class PauseActivity : ComponentActivity() {
             opens: Int = 0,
             max: Int = 0,
             minutes: Int = 0,
+            until: Long = 0,
         ): Intent = Intent(context, PauseActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION)
             .putExtra(EXTRA_PACKAGE, packageName)
@@ -145,5 +174,6 @@ class PauseActivity : ComponentActivity() {
             .putExtra(EXTRA_OPENS, opens)
             .putExtra(EXTRA_MAX, max)
             .putExtra(EXTRA_MINUTES, minutes)
+            .putExtra(EXTRA_UNTIL, until)
     }
 }

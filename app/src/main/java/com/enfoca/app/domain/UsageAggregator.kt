@@ -65,3 +65,9 @@ fun formatDuration(ms: Long): String {
         else -> "0 min"
     }
 }
+
+/** Cronómetro "HH:MM:SS". */
+fun formatClock(ms: Long): String {
+    val totalSeconds = (ms / 1000).coerceAtLeast(0)
+    return "%02d:%02d:%02d".format(totalSeconds / 3600, totalSeconds % 3600 / 60, totalSeconds % 60)
+}

@@ -4,7 +4,26 @@ App Android personal de bienestar digital: te ayuda a usar menos ciertas apps co
 (límite de aperturas al día y minutos por apertura). **100 % local**: sin cuentas, sin internet,
 sin analítica. Todos los datos se quedan en el teléfono.
 
-> Estado: en desarrollo por fases. Fases 1 (permisos), 2 (intenciones + pausa) y 3 (tiempo de pantalla) completadas.
+> Estado: fases 1 a 6 implementadas (permisos, intenciones, tiempo de pantalla, bloqueo manual,
+> sesiones programadas, racha/XP/estadísticas/tema). Probada en dispositivo solo hasta donde lo ha
+> reportado su dueño; el comportamiento en Samsung puede requerir ajustes.
+
+## Qué hace
+
+- **Intenciones por app:** máximo de aperturas al día y minutos por apertura. Al abrir la app aparece una
+  pantalla de pausa ("Mejor no" / "Abrir por N min"). Al terminar el tiempo te saca de la app. Al llegar al
+  máximo, bloquea. El contador se reinicia a medianoche (hora local).
+- **Tiempo de pantalla:** anillo, lista por app y vista día/semana (UsageStatsManager).
+- **Bloquear ahora:** elige apps ("Todas las apps" excluye llamadas, ajustes y emergencias) y duración.
+  Mientras dura, la app muestra "Bloqueo activo". Solo se puede abrir por **emergencia**: espera de 30 s,
+  5 min de uso y queda registrado. Terminar un bloqueo antes también cuenta como emergencia.
+- **Sesiones programadas:** días de la semana, hora de inicio y fin, apps. Plantillas "Mañana enfocada"
+  (6:00–8:30), "Modo nocturno" (22:00–5:00) y "Enfoque total" (9:30–17:00). Las que cruzan la medianoche
+  pertenecen al día en que empiezan. La decisión de bloquear compara la hora real en cada evento; las
+  alarmas solo mantienen la notificación y se reprograman al reiniciar.
+- **Racha, XP y estadísticas:** un día se *cumple* si no llegas a ningún límite de aperturas y no usas la
+  emergencia. +20 XP por día cumplido y +1 XP por cada 5 min bloqueados (máx. 40/día); 100 XP = 1 nivel.
+- **Tema:** sistema, claro u oscuro.
 
 ## Requisitos
 
@@ -51,6 +70,7 @@ Android 13+ bloquea el permiso de accesibilidad ("configuración restringida"). 
 | `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` | Que Samsung/Android no cierre el servicio en segundo plano. |
 | `POST_NOTIFICATIONS` | Notificación discreta del servicio en primer plano. |
 | `RECEIVE_BOOT_COMPLETED` | Reactivar el servicio y las sesiones programadas al reiniciar. |
+| `FOREGROUND_SERVICE` + `FOREGROUND_SERVICE_SPECIAL_USE` | Notificación discreta mientras hay un bloqueo o sesión activa. |
 | `<queries>` (intent LAUNCHER) | Listar las apps instaladas con ícono, sin usar `QUERY_ALL_PACKAGES`. |
 
 No hay permiso de internet: la app no puede enviar datos fuera del teléfono.

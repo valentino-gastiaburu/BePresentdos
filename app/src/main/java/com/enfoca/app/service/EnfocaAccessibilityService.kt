@@ -9,11 +9,17 @@ import android.view.accessibility.AccessibilityEvent
 import android.view.inputmethod.InputMethodManager
 import com.enfoca.app.core.time.TimeProvider
 import com.enfoca.app.data.apps.AppsRepository
+import com.enfoca.app.data.repository.BlockRepository
 import com.enfoca.app.data.repository.IntentionRepository
 import com.enfoca.app.data.repository.OpenEventRepository
+import com.enfoca.app.domain.AppStatus
+import com.enfoca.app.domain.BlockLookup
+import com.enfoca.app.domain.BlockSession
 import com.enfoca.app.domain.Decision
+import com.enfoca.app.domain.ManualBlock
 import com.enfoca.app.domain.Intention
 import com.enfoca.app.domain.IntentionEngine
+import com.enfoca.app.overlay.EMERGENCY_MINUTES
 import com.enfoca.app.overlay.OverlayController
 import com.enfoca.app.overlay.PauseContent
 import com.enfoca.app.overlay.PauseScreen
@@ -41,6 +47,7 @@ class EnfocaAccessibilityService : AccessibilityService() {
 
     @Inject lateinit var intentionRepository: IntentionRepository
     @Inject lateinit var openRepository: OpenEventRepository
+    @Inject lateinit var blockRepository: BlockRepository
     @Inject lateinit var appsRepository: AppsRepository
     @Inject lateinit var time: TimeProvider
     @Inject lateinit var bridge: PauseBridge
@@ -51,6 +58,8 @@ class EnfocaAccessibilityService : AccessibilityService() {
     private lateinit var overlay: OverlayController
 
     private var intentions: Map<String, Intention> = emptyMap()
+    private var blocks: List<ManualBlock> = emptyList()
+    private var sessions: List<BlockSession> = emptyList()
 
     /** Última app "real" en primer plano (o el launcher cuando el usuario salió). */
     private var currentPackage: String? = null
@@ -74,6 +83,8 @@ class EnfocaAccessibilityService : AccessibilityService() {
                 intentions = list.associateBy { it.packageName }
             }
         }
+        scope.launch { blockRepository.observeBlocks().collect { blocks = it } }
+        scope.launch { blockRepository.observeSessions().collect { sessions = it } }
         scope.launch { bridge.events.collect(::onPauseEvent) }
         // Tras reiniciar el servicio, reprogramar la expulsión de aperturas aún vigentes.
         scope.launch {
@@ -93,6 +104,7 @@ class EnfocaAccessibilityService : AccessibilityService() {
                 pauseShownFor = null
                 suppressUntil[event.packageName] = time.now() + SUPPRESS_MS
             }
+            is PauseEvent.Closed -> if (event.packageName == pauseShownFor) pauseShownFor = null
         }
     }
 
@@ -112,22 +124,31 @@ class EnfocaAccessibilityService : AccessibilityService() {
         if ((suppressUntil[pkg] ?: 0L) > now) return
         if (pauseShownFor == pkg) return
 
-        val intention = intentions[pkg]
-        if (intention == null || !intention.enabled) {
+        val intention = intentions[pkg]?.takeIf { it.enabled }
+        val launchable = packageManager.getLaunchIntentForPackage(pkg) != null
+        val blockUntil = BlockLookup.blockUntil(blocks, sessions, pkg, launchable, now, time.zone())
+        if (intention == null && blockUntil == null) {
             dismissPause()
             return
         }
 
         val token = ++eventSeq
         scope.launch {
-            val (opens, allowedUntil) = withContext(Dispatchers.IO) {
-                openRepository.countToday(pkg) to openRepository.latestAllowanceUntil(pkg)
+            val status = withContext(Dispatchers.IO) {
+                AppStatus(
+                    intention = intention,
+                    opensToday = openRepository.countToday(pkg),
+                    allowedUntil = openRepository.latestAllowanceUntil(pkg),
+                    blockUntil = blockUntil,
+                    emergencyUntil = openRepository.latestEmergencyUntil(pkg),
+                )
             }
             if (token != eventSeq) return@launch
-            when (val decision = engine.decide(intention, opens, allowedUntil, time.now())) {
+            when (val decision = engine.decide(status, time.now())) {
                 Decision.Allow -> dismissPause()
                 is Decision.Pause -> showPause(pkg, decision)
                 is Decision.LimitReached -> showLimit(pkg, decision)
+                is Decision.Blocked -> showBlocked(pkg, decision)
             }
         }
     }
@@ -152,6 +173,15 @@ class EnfocaAccessibilityService : AccessibilityService() {
         )
     }
 
+    private fun showBlocked(pkg: String, d: Decision.Blocked) {
+        launchPause(
+            pkg,
+            PauseActivity.intent(this, pkg, PauseActivity.MODE_BLOCKED, until = d.until),
+            tracked = true,
+            fallback = { showBlockedOverlay(pkg, d) },
+        )
+    }
+
     private fun launchPause(pkg: String, intent: Intent, tracked: Boolean, fallback: () -> Unit) {
         activityAck = false
         if (tracked) pauseShownFor = pkg
@@ -172,11 +202,8 @@ class EnfocaAccessibilityService : AccessibilityService() {
         }, ACK_TIMEOUT_MS)
     }
 
+    /** Solo cierra el overlay de respaldo: la pantalla de pausa se cierra sola al salir de vista. */
     private fun dismissPause() {
-        if (pauseShownFor != null) {
-            bridge.closeRequests.tryEmit(Unit)
-            pauseShownFor = null
-        }
         if (overlay.shownPackage != null) overlay.dismiss()
     }
 
@@ -195,6 +222,24 @@ class EnfocaAccessibilityService : AccessibilityService() {
         val content = PauseContent.Limit(appsRepository.label(pkg), packageManager.iconBitmap(pkg), d.max)
         overlay.show(pkg, onBack = { leaveFromOverlay(pkg) }) {
             PauseScreen(content, onBack = { leaveFromOverlay(pkg) }, onOpen = {})
+        }
+    }
+
+    private fun showBlockedOverlay(pkg: String, d: Decision.Blocked) {
+        val content = PauseContent.Blocked(appsRepository.label(pkg), packageManager.iconBitmap(pkg), d.until)
+        overlay.show(pkg, onBack = { leaveFromOverlay(pkg) }) {
+            PauseScreen(content, onBack = { leaveFromOverlay(pkg) }, onOpen = { emergencyFromOverlay(pkg) })
+        }
+    }
+
+    private fun emergencyFromOverlay(pkg: String) {
+        scope.launch {
+            val until = withContext(Dispatchers.IO) {
+                openRepository.registerEmergency(pkg, EMERGENCY_MINUTES, "BLOQUEO")
+            }
+            pauseShownFor = null
+            scheduleExpiry(pkg, until)
+            overlay.dismiss()
         }
     }
 
