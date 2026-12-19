@@ -47,6 +47,15 @@
             </intent-filter>
         </activity>
 
+        <!-- Pantalla de pausa: su propia tarea, fuera de recientes -->
+        <activity
+            android:name=".pause.PauseActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleInstance"
+            android:taskAffinity=""
+            android:theme="@style/Theme.Enfoca.Pause" />
+
         <service
             android:name=".service.EnfocaAccessibilityService"
             android:exported="false"

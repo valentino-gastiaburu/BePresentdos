@@ -1,5 +1,6 @@
 package com.enfoca.app.overlay
 
+import android.content.pm.PackageManager
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateIntAsState
 import androidx.compose.animation.core.tween
@@ -35,9 +36,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.core.graphics.drawable.toBitmap
 import com.enfoca.app.R
 import com.enfoca.app.ui.theme.EnfocaColors
 
@@ -180,3 +183,8 @@ private fun Buttons(content: PauseContent, onBack: () -> Unit, onOpen: () -> Uni
         }
     }
 }
+
+/** Ícono de una app como bitmap de Compose (null si ya no está instalada). */
+fun PackageManager.iconBitmap(packageName: String): ImageBitmap? = runCatching {
+    getApplicationIcon(packageName).toBitmap(256, 256).asImageBitmap()
+}.getOrNull()

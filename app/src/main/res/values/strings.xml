@@ -37,7 +37,7 @@
     <string name="perm_boot_note">Al reiniciar el teléfono, Enfoca se reactiva sola. Este permiso se concede al instalar.</string>
 
     <string name="perm_accessibility_title">Servicio de accesibilidad</string>
-    <string name="perm_accessibility_desc">Para saber qué app abres y mostrarte la pantalla de pausa. No lee lo que ves ni lo que escribes.</string>
+    <string name="perm_accessibility_desc">Para saber qué app abres y mostrarte la pantalla de pausa. No lee lo que ves ni lo que escribes. Si no te lleva directo, busca Enfoca en "Apps instaladas" y actívala.</string>
     <string name="perm_usage_title">Acceso a estadísticas de uso</string>
     <string name="perm_usage_desc">Para calcular el tiempo de pantalla y tus apps más usadas.</string>
     <string name="perm_overlay_title">Mostrar sobre otras apps</string>

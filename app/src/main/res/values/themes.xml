@@ -5,4 +5,9 @@
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:windowBackground">@color/enfoca_background</item>
     </style>
+
+    <style name="Theme.Enfoca.Pause" parent="Theme.Enfoca">
+        <item name="android:windowBackground">@drawable/pause_background</item>
+        <item name="android:windowAnimationStyle">@null</item>
+    </style>
 </resources>

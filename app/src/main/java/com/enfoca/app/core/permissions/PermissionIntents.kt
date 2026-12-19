@@ -1,15 +1,28 @@
 package com.enfoca.app.core.permissions
 
 import android.content.ActivityNotFoundException
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.provider.Settings
+import com.enfoca.app.service.EnfocaAccessibilityService
 
 /** Intents directos a cada ajuste. Se prueban en orden hasta que uno abre. */
 object PermissionIntents {
 
-    fun accessibility() = listOf(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+    /** En Android 14+ abre directo la página de Enfoca; si no, la lista de Accesibilidad. */
+    fun accessibility(context: Context): List<Intent> {
+        val intents = mutableListOf<Intent>()
+        if (Build.VERSION.SDK_INT >= 34) {
+            val component = ComponentName(context, EnfocaAccessibilityService::class.java)
+            intents += Intent("android.settings.ACCESSIBILITY_DETAILS_SETTINGS")
+                .putExtra("android.intent.extra.COMPONENT_NAME", component.flattenToString())
+        }
+        intents += Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
+        return intents
+    }
 
     fun usageStats(context: Context) = listOf(
         Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS, packageUri(context)),

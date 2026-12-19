@@ -92,7 +92,7 @@ fun PermissionsScreen(
         PermissionItem(
             R.string.perm_accessibility_title, R.string.perm_accessibility_desc,
             state.accessibility, true, R.string.perm_activate,
-        ) { context.startFirstAvailable(PermissionIntents.accessibility()) },
+        ) { context.startFirstAvailable(PermissionIntents.accessibility(context)) },
         PermissionItem(
             R.string.perm_usage_title, R.string.perm_usage_desc,
             state.usageStats, true, R.string.perm_activate,
