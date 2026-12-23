@@ -173,4 +173,23 @@
     <string name="theme_light">Claro</string>
     <string name="theme_dark">Oscuro</string>
     <string name="settings_emergencies">Emergencias usadas en 30 días: %1$d</string>
+
+    <!-- Avisos destacados (consentimiento antes de abrir la configuración del sistema) -->
+    <string name="disc_does_header">Qué hace</string>
+    <string name="disc_not_header">Qué NO hace</string>
+    <string name="disc_accept">Acepto</string>
+    <string name="disc_decline">No acepto</string>
+    <string name="disc_footer">Puedes revocar este permiso cuando quieras desde los ajustes del teléfono. Si no aceptas, la app no usará este permiso y esa función no estará disponible.</string>
+    <string name="disc_acc_title">Enfoca necesita el servicio de accesibilidad</string>
+    <string name="disc_acc_does1">Detecta qué app está abierta en cada momento (solo su nombre de paquete).</string>
+    <string name="disc_acc_does2">Con eso muestra tu pantalla de pausa y aplica los límites y bloqueos que tú elegiste.</string>
+    <string name="disc_acc_not1">No lee ni guarda el contenido de tus pantallas, lo que escribes ni tus contraseñas.</string>
+    <string name="disc_acc_not2">No envía datos fuera del teléfono: la app ni siquiera tiene permiso de internet.</string>
+    <string name="disc_acc_not3">No toca, escribe ni controla otras apps por ti.</string>
+    <string name="disc_usage_title">Enfoca necesita acceso a las estadísticas de uso</string>
+    <string name="disc_usage_does1">Lee cuánto tiempo usas cada app para mostrarte tu tiempo de pantalla y tus apps más usadas.</string>
+    <string name="disc_usage_not1">Esos datos se quedan en tu teléfono. No se envían a ningún sitio ni se comparten.</string>
+    <string name="disc_overlay_title">Enfoca necesita mostrarse sobre otras apps</string>
+    <string name="disc_overlay_does1">Dibuja la pantalla de pausa encima de la app que quieres usar menos.</string>
+    <string name="disc_overlay_not1">No captura tu pantalla ni lee lo que hay en otras apps. Solo muestra el mensaje de Enfoca.</string>
 </resources>

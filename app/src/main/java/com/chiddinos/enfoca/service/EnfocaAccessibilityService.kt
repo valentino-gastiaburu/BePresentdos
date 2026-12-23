@@ -51,6 +51,10 @@ class EnfocaAccessibilityService : AccessibilityService() {
     @Inject lateinit var appsRepository: AppsRepository
     @Inject lateinit var time: TimeProvider
     @Inject lateinit var bridge: PauseBridge
+    @Inject lateinit var settings: com.chiddinos.enfoca.data.datastore.SettingsRepository
+
+    /** Sin consentimiento aceptado, el servicio no hace nada aunque esté activado. */
+    @Volatile private var consentGiven = false
 
     private val engine = IntentionEngine()
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -86,6 +90,7 @@ class EnfocaAccessibilityService : AccessibilityService() {
         scope.launch { blockRepository.observeBlocks().collect { blocks = it } }
         scope.launch { blockRepository.observeSessions().collect { sessions = it } }
         scope.launch { bridge.events.collect(::onPauseEvent) }
+        scope.launch { settings.consents.collect { consentGiven = it.accessibility } }
         // Tras reiniciar el servicio, reprogramar la expulsión de aperturas aún vigentes.
         scope.launch {
             val active = withContext(Dispatchers.IO) { openRepository.activeAllowances() }
@@ -109,6 +114,7 @@ class EnfocaAccessibilityService : AccessibilityService() {
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
+        if (!consentGiven) return
         if (event?.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return
         val pkg = event.packageName?.toString() ?: return
         if (pkg == packageName) return // la propia app (pausa incluida)

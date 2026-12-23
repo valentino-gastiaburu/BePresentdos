@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -18,6 +19,27 @@ import kotlinx.coroutines.flow.map
 private val Context.settingsStore: DataStore<Preferences> by preferencesDataStore(name = "settings")
 
 enum class ThemeMode { SYSTEM, LIGHT, DARK }
+
+/** Permisos que se explican con un aviso propio antes de abrir la configuración del sistema. */
+enum class ConsentKind(val currentVersion: Int) {
+    /** Súbelo si cambia lo que hace el servicio de accesibilidad: se vuelve a pedir. */
+    ACCESSIBILITY(1),
+    USAGE(1),
+    OVERLAY(1),
+}
+
+/** Consentimientos vigentes (versión aceptada >= versión actual del texto). */
+data class Consents(
+    val accessibility: Boolean = false,
+    val usage: Boolean = false,
+    val overlay: Boolean = false,
+) {
+    fun has(kind: ConsentKind) = when (kind) {
+        ConsentKind.ACCESSIBILITY -> accessibility
+        ConsentKind.USAGE -> usage
+        ConsentKind.OVERLAY -> overlay
+    }
+}
 
 /** Última selección usada en "Bloquear ahora". */
 data class BlockSelection(
@@ -37,6 +59,8 @@ class SettingsRepository @Inject constructor(
         val blockMinutes = intPreferencesKey("block_minutes")
         val theme = stringPreferencesKey("theme_mode")
         val trackingSince = stringPreferencesKey("tracking_since")
+        fun consentVersion(k: ConsentKind) = intPreferencesKey("consent_${k.name.lowercase()}_version")
+        fun consentAt(k: ConsentKind) = longPreferencesKey("consent_${k.name.lowercase()}_at")
     }
 
     val onboardingDone: Flow<Boolean> =
@@ -75,5 +99,18 @@ class SettingsRepository @Inject constructor(
 
     suspend fun ensureTrackingSince(today: String) {
         context.settingsStore.edit { if (it[Keys.trackingSince] == null) it[Keys.trackingSince] = today }
+    }
+
+    val consents: Flow<Consents> = context.settingsStore.data.map { p ->
+        fun ok(k: ConsentKind) = (p[Keys.consentVersion(k)] ?: 0) >= k.currentVersion
+        Consents(ok(ConsentKind.ACCESSIBILITY), ok(ConsentKind.USAGE), ok(ConsentKind.OVERLAY))
+    }
+
+    /** Guarda que el usuario aceptó el aviso, con la fecha (epoch ms) y la versión del texto. */
+    suspend fun recordConsent(kind: ConsentKind, nowMs: Long) {
+        context.settingsStore.edit {
+            it[Keys.consentVersion(kind)] = kind.currentVersion
+            it[Keys.consentAt(kind)] = nowMs
+        }
     }
 }

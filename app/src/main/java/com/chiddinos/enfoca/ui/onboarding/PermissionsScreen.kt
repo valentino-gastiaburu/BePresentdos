@@ -52,6 +52,7 @@ import com.chiddinos.enfoca.R
 import com.chiddinos.enfoca.core.permissions.PermissionIntents
 import com.chiddinos.enfoca.core.permissions.PermissionState
 import com.chiddinos.enfoca.core.permissions.startFirstAvailable
+import com.chiddinos.enfoca.data.datastore.ConsentKind
 import com.chiddinos.enfoca.ui.components.GradientHeader
 import com.chiddinos.enfoca.ui.components.PillButton
 import com.chiddinos.enfoca.ui.theme.EnfocaColors
@@ -79,7 +80,36 @@ fun PermissionsScreen(
     val context = LocalContext.current
     val state by viewModel.state.collectAsStateWithLifecycle()
 
+    val consents by viewModel.consents.collectAsStateWithLifecycle()
+    var pendingConsent by rememberSaveable { mutableStateOf<ConsentKind?>(null) }
+
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refresh() }
+
+    // Aviso destacado a pantalla completa: se muestra antes de abrir la configuración del sistema.
+    pendingConsent?.let { kind ->
+        DisclosureScreen(
+            kind = kind,
+            onAccept = {
+                viewModel.accept(kind)
+                pendingConsent = null
+                val intents = when (kind) {
+                    ConsentKind.ACCESSIBILITY -> PermissionIntents.accessibility(context)
+                    ConsentKind.USAGE -> PermissionIntents.usageStats(context)
+                    ConsentKind.OVERLAY -> PermissionIntents.overlay(context)
+                }
+                context.startFirstAvailable(intents)
+            },
+            onDecline = { pendingConsent = null },
+            modifier = modifier,
+        )
+        return
+    }
+
+    // Abre el aviso si aún no se aceptó; si ya se aceptó, va directo a la configuración.
+    fun withConsent(kind: ConsentKind, open: () -> Unit): () -> Unit = {
+        val c = consents
+        if (c == null) Unit else if (c.has(kind)) open() else pendingConsent = kind
+    }
 
     val notificationLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission(),
@@ -92,15 +122,15 @@ fun PermissionsScreen(
         PermissionItem(
             R.string.perm_accessibility_title, R.string.perm_accessibility_desc,
             state.accessibility, true, R.string.perm_activate,
-        ) { context.startFirstAvailable(PermissionIntents.accessibility(context)) },
+        ) { withConsent(ConsentKind.ACCESSIBILITY) { context.startFirstAvailable(PermissionIntents.accessibility(context)) }() },
         PermissionItem(
             R.string.perm_usage_title, R.string.perm_usage_desc,
             state.usageStats, true, R.string.perm_activate,
-        ) { context.startFirstAvailable(PermissionIntents.usageStats(context)) },
+        ) { withConsent(ConsentKind.USAGE) { context.startFirstAvailable(PermissionIntents.usageStats(context)) }() },
         PermissionItem(
             R.string.perm_overlay_title, R.string.perm_overlay_desc,
             state.overlay, true, R.string.perm_activate,
-        ) { context.startFirstAvailable(PermissionIntents.overlay(context)) },
+        ) { withConsent(ConsentKind.OVERLAY) { context.startFirstAvailable(PermissionIntents.overlay(context)) }() },
         PermissionItem(
             R.string.perm_battery_title, R.string.perm_battery_desc,
             state.batteryOptimizationIgnored, false, R.string.perm_allow,
