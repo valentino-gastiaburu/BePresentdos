@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -9,6 +11,14 @@ plugins {
 ksp {
     arg("room.schemaLocation", "$projectDir/schemas")
 }
+
+// Datos de firma: keystore.properties (fuera de git) o variables de entorno (CI).
+val keystoreProps = Properties().apply {
+    val f = rootProject.file("keystore.properties")
+    if (f.exists()) f.inputStream().use { load(it) }
+}
+fun signingValue(prop: String, env: String): String? =
+    keystoreProps.getProperty(prop) ?: System.getenv(env)
 
 android {
     namespace = "com.chiddinos.enfoca"
@@ -22,9 +32,26 @@ android {
         versionName = "0.1.0"
     }
 
+    signingConfigs {
+        create("release") {
+            val path = signingValue("storeFile", "ENFOCA_KEYSTORE_PATH")
+            if (path != null) {
+                storeFile = rootProject.file(path)
+                storePassword = signingValue("storePassword", "ENFOCA_KEYSTORE_PASSWORD")
+                keyAlias = signingValue("keyAlias", "ENFOCA_KEY_ALIAS")
+                keyPassword = signingValue("keyPassword", "ENFOCA_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            isMinifyEnabled = false
+            // Sin datos de firma, el release sale sin firmar (no se puede subir a Play).
+            if (signingValue("storeFile", "ENFOCA_KEYSTORE_PATH") != null) {
+                signingConfig = signingConfigs.getByName("release")
+            }
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
