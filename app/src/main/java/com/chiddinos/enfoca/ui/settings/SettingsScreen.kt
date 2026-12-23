@@ -14,6 +14,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import android.content.Intent
+import android.net.Uri
+import androidx.compose.ui.platform.LocalContext
+import com.chiddinos.enfoca.core.AppLinks
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -29,6 +33,7 @@ fun SettingsScreen(
     onOpenStats: () -> Unit,
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
+    val context = LocalContext.current
     val theme by viewModel.themeMode.collectAsStateWithLifecycle()
     val emergencies by viewModel.emergencies.collectAsStateWithLifecycle()
 
@@ -40,6 +45,11 @@ fun SettingsScreen(
         ) {
             LinkCard(stringResource(R.string.settings_permissions_title), stringResource(R.string.settings_permissions_subtitle), onOpenPermissions)
             LinkCard(stringResource(R.string.stats_title), stringResource(R.string.settings_stats_subtitle), onOpenStats)
+            LinkCard(stringResource(R.string.settings_privacy_title), stringResource(R.string.settings_privacy_subtitle)) {
+                runCatching {
+                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(AppLinks.PRIVACY_POLICY_URL)))
+                }
+            }
 
             Card(
                 modifier = Modifier.fillMaxWidth(),

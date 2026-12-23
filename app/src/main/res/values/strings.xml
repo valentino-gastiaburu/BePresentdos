@@ -168,6 +168,8 @@
     <string name="stats_blocked_per_day">Bloqueado por día</string>
     <string name="stats_rule">Un día cumple si no llegas a ningún límite de aperturas y no usas la emergencia. Ganas 20 XP por día cumplido y 1 XP por cada 5 min bloqueados.</string>
     <string name="settings_stats_subtitle">Racha, nivel y tu semana de un vistazo</string>
+    <string name="settings_privacy_title">Política de privacidad</string>
+    <string name="settings_privacy_subtitle">Todo se queda en tu teléfono. Léelo en la web</string>
     <string name="settings_theme">Tema</string>
     <string name="theme_system">Sistema</string>
     <string name="theme_light">Claro</string>
