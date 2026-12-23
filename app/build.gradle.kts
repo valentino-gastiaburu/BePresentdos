@@ -11,11 +11,11 @@ ksp {
 }
 
 android {
-    namespace = "com.enfoca.app"
+    namespace = "com.chiddinos.enfoca"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.enfoca.app"
+        applicationId = "com.chiddinos.enfoca"
         minSdk = 29
         targetSdk = 36
         versionCode = 1

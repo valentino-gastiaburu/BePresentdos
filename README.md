@@ -80,7 +80,7 @@ No hay permiso de internet: la app no puede enviar datos fuera del teléfono.
 Módulo único `:app`, MVVM, Hilt, Room, DataStore, Jetpack Compose + Material 3.
 
 ```
-com.enfoca.app
+com.chiddinos.enfoca
 ├─ core/       permisos, tiempo
 ├─ data/       Room, DataStore, UsageStats
 ├─ domain/     reglas puras (sin Android) y su lógica testeable
