@@ -130,6 +130,12 @@ class EnfocaAccessibilityService : AccessibilityService() {
         if ((suppressUntil[pkg] ?: 0L) > now) return
         if (pauseShownFor == pkg) return
 
+        evaluate(pkg)
+    }
+
+    /** Decide qué mostrar para [pkg] según intenciones, bloqueos y aperturas vigentes. */
+    private fun evaluate(pkg: String) {
+        val now = time.now()
         val intention = intentions[pkg]?.takeIf { it.enabled }
         val launchable = packageManager.getLaunchIntentForPackage(pkg) != null
         val blockUntil = BlockLookup.blockUntil(blocks, sessions, pkg, launchable, now, time.zone())
@@ -252,7 +258,7 @@ class EnfocaAccessibilityService : AccessibilityService() {
     private fun leaveFromOverlay(pkg: String) {
         pauseShownFor = null
         suppressUntil[pkg] = time.now() + SUPPRESS_MS
-        performGlobalAction(GLOBAL_ACTION_HOME)
+        goHome()
         handler.postDelayed({ overlay.dismiss() }, 250)
     }
 
@@ -277,23 +283,28 @@ class EnfocaAccessibilityService : AccessibilityService() {
         handler.postDelayed(task, (until - time.now()).coerceAtLeast(0))
     }
 
+    /**
+     * Terminó el tiempo de una apertura. No sacamos al usuario de la app: volvemos a evaluar
+     * y mostramos nuestra pantalla encima (pausa, límite alcanzado o bloqueo). La salida
+     * a Inicio solo ocurre si el usuario pulsa "Mejor no".
+     */
     private fun onTimeUp(pkg: String) {
         if (currentPackage != pkg) return // ya salió por su cuenta
-        suppressUntil[pkg] = time.now() + SUPPRESS_MS
-        performGlobalAction(GLOBAL_ACTION_HOME)
         handler.postDelayed({
-            launchPause(
-                pkg,
-                PauseActivity.intent(this, pkg, PauseActivity.MODE_TIME_UP),
-                tracked = false,
-                fallback = {
-                    val content = PauseContent.TimeUp(appsRepository.label(pkg), packageManager.iconBitmap(pkg))
-                    overlay.show(null, onBack = { overlay.dismiss() }, autoDismissAfterMs = TIME_UP_MS) {
-                        PauseScreen(content, onBack = { overlay.dismiss() }, onOpen = {})
-                    }
-                },
-            )
+            if (currentPackage == pkg && pauseShownFor != pkg) evaluate(pkg)
         }, 300)
+    }
+
+    /** Lleva al usuario al inicio. Solo se llama como respuesta a un toque suyo. */
+    private fun goHome() {
+        try {
+            startActivity(
+                Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            )
+        } catch (e: Exception) {
+            Log.w(TAG, "No se pudo ir al inicio", e)
+        }
     }
 
     // ---- Filtros ----
@@ -326,7 +337,6 @@ class EnfocaAccessibilityService : AccessibilityService() {
     private companion object {
         const val TAG = "EnfocaService"
         const val SUPPRESS_MS = 2_000L
-        const val TIME_UP_MS = 3_500L
         const val ACK_TIMEOUT_MS = 1_200L
 
         val SYSTEM_PACKAGES = setOf(
